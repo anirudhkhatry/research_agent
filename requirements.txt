@@ -1,0 +1,7 @@
+arxiv==2.4.1
+anthropic==0.84.0
+openai==2.28.0
+PyMuPDF==1.27.2
+pyyaml==6.0.3
+requests==2.32.5
+tenacity==9.1.4

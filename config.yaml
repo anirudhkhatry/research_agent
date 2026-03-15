@@ -1,0 +1,37 @@
+categories:
+  - cs.CL
+  - cs.PL
+
+keywords:
+  - large language model
+  - LLM
+  - code generation
+  - program synthesis
+  - compiler
+  - neural network
+  - transformer
+  - reasoning
+  - benchmark
+  - fine-tuning
+
+top_n: 20
+llm: claude          # or: openai
+claude_model: claude-sonnet-4-6
+openai_model: gpt-4o
+llm_max_tokens: 1024
+output_dir: ./output
+
+fetcher:
+  page_size: 300
+  delay_seconds: 3.0
+  num_retries: 3
+  announce_types:
+    - new
+    - cross
+
+downloader:
+  timeout_seconds: 30
+  num_retries: 3
+
+summarizer:
+  pdf_text_chars: 8000
