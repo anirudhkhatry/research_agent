@@ -182,13 +182,32 @@ def main() -> int:
         else config.get("claude_model", "claude-sonnet-4-6")
     )
     print(f"{_ts()} Summarizing ({model_label})...")
-    ranked = summarize_papers(ranked, config, Path(output_dir), target_date)
+    ranked, cost_info = summarize_papers(ranked, config, Path(output_dir), target_date)
+    print(
+        f"{_ts()} Summarization done — "
+        f"{cost_info['api_count']} API calls, "
+        f"{cost_info['llm_cached_count']} LLM cached, {cost_info['disk_cached_count']} summary cached | "
+        f"est. cost: ${cost_info['cost_usd']:.4f} USD"
+    )
+
+    # --- Step 4b: Render key figure pages (post-summarisation, using LLM page refs) ---
+    from agent.downloader import render_figure_pages
+    from agent.renderer import _parse_key_figures
+
+    for paper in ranked:
+        if not paper.pdf_path:
+            continue
+        # Pages the LLM called out explicitly
+        key_pages = [p for p, _ in _parse_key_figures(paper.summary)] if paper.summary else []
+        # Always include page 2 — almost always contains Figure 1 / system overview
+        key_pages = list(set(key_pages + [2]))
+        paper.figures = render_figure_pages(paper, papers_dir, key_pages)
 
     # --- Step 5: Render ---
     from agent.renderer import render_newsletter
 
     newsletter_path = date_dir / "newsletter.md"
-    render_newsletter(ranked, config, target_date, total_fetched, newsletter_path)
+    render_newsletter(ranked, config, target_date, total_fetched, newsletter_path, cost_info)
     print(f"{_ts()} Newsletter written: {newsletter_path}")
 
     return 0

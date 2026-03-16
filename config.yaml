@@ -14,10 +14,10 @@ keywords:
   - benchmark
   - fine-tuning
 
-top_n: 20
+top_n: 3
 llm: claude          # or: openai
 claude_model: claude-sonnet-4-6
-openai_model: gpt-4o
+openai_model: gpt-5
 llm_max_tokens: 1024
 output_dir: ./output
 
@@ -35,3 +35,64 @@ downloader:
 
 summarizer:
   pdf_text_chars: 8000
+  max_pdf_pages: 8     # OpenAI: max pages rendered as images (GPT-4o limit: 20)
+  llm_cache_dir: ./output/llm_cache  # local prompt+response cache (keyed by SHA256 of inputs)
+
+  prompts:
+    system: |
+      You are a research assistant summarizing academic papers for a daily newsletter.
+      Be precise, technical, and concise.
+
+    with_content: |
+      Title: {title}
+      Authors: {authors}
+      Categories: {categories}
+      User's interest keywords: {keywords}
+
+      Analyze this paper and produce output in EXACTLY this format with NO deviations:
+
+      ## Summary
+      [2-3 sentences: what problem is solved and what is the core method/approach]
+
+      ## Method
+      [2-3 sentences on the technical approach — architecture, training setup, key design choices]
+
+      ## Results
+      [Key quantitative results: benchmarks, metrics, comparisons to baselines — include numbers]
+
+      ## Key Ideas
+      - [up to 5 bullet points — concrete and specific, not generic]
+
+      ## Limitations / Future Work
+      [1-2 sentences the authors themselves acknowledge]
+
+      ## Relevance
+      [1-2 sentences on which of the user's keywords this paper addresses and why it matters]
+
+      ## Key Figures
+      [List the most important figures AND tables. Include:
+      1. The overview or system diagram (usually Figure 1 or Figure 2, on page 2 or 3) — ALWAYS include this
+      2. The main results table (usually Table 1 or Table 2) showing benchmark comparisons
+      3. Any other figure or table critical to understanding the method or results
+      For each, output exactly one line in this format:
+      - Page <N>: <one sentence describing what this figure/table shows and why it matters>
+      Use the actual page number as printed in the PDF. If no figures or tables exist, write: none]
+
+    abstract_only: |
+      Title: {title}
+      Authors: {authors}
+      Categories: {categories}
+      Abstract: {abstract}
+      User's interest keywords: {keywords}
+
+      Only the abstract is available (PDF could not be downloaded). Based on it, produce output
+      in EXACTLY this format:
+
+      ## Summary
+      [2-3 sentences: what problem is solved and what is the core method/approach]
+
+      ## Key Ideas
+      - [up to 5 bullet points inferred from the abstract]
+
+      ## Relevance
+      [1-2 sentences on which of the user's keywords this paper addresses and why it matters]

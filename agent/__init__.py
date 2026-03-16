@@ -16,3 +16,4 @@ class Paper:
     score: float = 0.0
     summary: str = ""
     pdf_path: str = ""
+    figures: list[str] = field(default_factory=list)  # paths to extracted figure images
